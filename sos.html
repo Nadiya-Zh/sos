@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SOS Якір ⚓</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #2d3436; /* Темний, не подразнює */
+            color: #dfe6e9;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Головне меню */
+        .menu { display: flex; flex-direction: column; gap: 20px; width: 80%; }
+        
+        .sos-btn {
+            padding: 25px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 800;
+            transition: transform 0.2s;
+            box-shadow: 0 10px 0 rgba(0,0,0,0.2);
+        }
+        .sos-btn:active { transform: translateY(5px); box-shadow: 0 5px 0 rgba(0,0,0,0.2); }
+
+        .btn-breath { background: #00cec9; color: #2d3436; }
+        .btn-ground { background: #a29bfe; color: #2d3436; }
+        .btn-pop { background: #fd79a8; color: #2d3436; }
+
+        /* Екрани */
+        .screen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #2d3436;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        /* Кнопка "Назад" */
+        .back-btn {
+            position: absolute;
+            top: 20px; left: 20px;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* --- 1. ДИХАННЯ (Анімація) --- */
+        .circle-container { position: relative; width: 300px; height: 300px; }
+        .circle {
+            width: 100%; height: 100%;
+            background: #00cec9;
+            border-radius: 50%;
+            opacity: 0.6;
+            transform: scale(1);
+        }
+        .instruction {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        /* Анімація дихання (4-4-4-4) */
+        @keyframes breatheAnim {
+            0% { transform: scale(0.4); }   /* Вдих (4 сек) */
+            40% { transform: scale(1); }    /* Пауза (4 сек) */
+            60% { transform: scale(1); }    /* Видих (4 сек) */
+            100% { transform: scale(0.4); } /* Пауза (4 сек) */
+        }
+        .animating { animation: breatheAnim 16s infinite ease-in-out; }
+
+        /* --- 2. ЗАЗЕМЛЕННЯ --- */
+        .ground-card {
+            background: #a29bfe;
+            color: #2d3436;
+            padding: 40px;
+            border-radius: 20px;
+            width: 80%;
+            max-width: 400px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .tap-hint { font-size: 0.9rem; margin-top: 15px; opacity: 0.7; }
+
+        /* --- 3. POP-IT (Бульбашки) --- */
+        .pop-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+        .pop-bubble {
+            width: 70px; height: 70px;
+            background: #fd79a8;
+            border-radius: 50%;
+            border: 4px solid #e84393;
+            cursor: pointer;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.2);
+            transition: all 0.1s;
+        }
+        .pop-bubble.popped {
+            background: #2d3436;
+            border-color: #636e72;
+            transform: scale(0.9);
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.5);
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1 style="margin-bottom: 40px;">⚓ SOS-КНОПКА</h1>
+
+    <div class="menu">
+        <button class="sos-btn btn-breath" onclick="startBreath()">🫁 Дихай зі мною</button>
+        <button class="sos-btn btn-ground" onclick="startGround()">👀 Повернись у реальність</button>
+        <button class="sos-btn btn-pop" onclick="startPop()">🫧 Лопни бульбашку</button>
+    </div>
+
+    <div id="screen-breath" class="screen">
+        <button class="back-btn" onclick="goHome()">⬅ Меню</button>
+        <div class="circle-container">
+            <div id="breath-circle" class="circle"></div>
+            <div id="breath-text" class="instruction">Вдих...</div>
+        </div>
+        <p style="margin-top: 30px; opacity: 0.7;">Слідкуй за колом</p>
+    </div>
+
+    <div id="screen-ground" class="screen">
+        <button class="back-btn" onclick="goHome()">⬅ Меню</button>
+        <div class="ground-card" onclick="nextGround()">
+            <div id="ground-text">Знайди 5 синіх предметів</div>
+            <div class="tap-hint">(Торкнись, щоб продовжити)</div>
+        </div>
+    </div>
+
+    <div id="screen-pop" class="screen">
+        <button class="back-btn" onclick="goHome()">⬅ Меню</button>
+        <div class="pop-grid" id="pop-grid">
+            </div>
+        <button onclick="resetPops()" style="margin-top:20px; padding:10px; border-radius:10px; border:none;">🔄 Відновити</button>
+    </div>
+
+    <script>
+        // --- ДИХАННЯ ---
+        let breathInterval;
+        function startBreath() {
+            showScreen('screen-breath');
+            const circle = document.getElementById('breath-circle');
+            const text = document.getElementById('breath-text');
+            
+            circle.classList.add('animating');
+            
+            // Цикл тексту (має співпадати з CSS анімацією 16сек: 4+4+4+4)
+            // Але для простоти зробимо класичний квадрат: Вдих-Затримка-Видих-Затримка (по 4 сек)
+            let phase = 0;
+            const runCycle = () => {
+                setTimeout(() => { text.innerText = "Вдих..."; }, 0);
+                setTimeout(() => { text.innerText = "Тримай"; }, 6400); // 40% від 16с
+                setTimeout(() => { text.innerText = "Видих..."; }, 9600); // 60%
+                setTimeout(() => { text.innerText = "Пауза"; }, 14000); // Майже кінець
+            };
+
+            runCycle();
+            breathInterval = setInterval(runCycle, 16000);
+        }
+
+        // --- ЗАЗЕМЛЕННЯ ---
+        const groundTasks = [
+            "Знайди очима 5 ЧЕРВОНИХ предметів",
+            "Знайди 4 речі, КВАДРАТНОЇ форми",
+            "Послухай... Назви 3 звуки, які чуєш",
+            "Торкнись чогось ХОЛОДНОГО",
+            "Назви 2 запахи, які відчуваєш зараз",
+            "Скажи вголос своє повне ім'я",
+            "Порахуй від 10 до 1 у зворотному порядку",
+            "Знайди щось М'ЯКЕ на дотик"
+        ];
+        
+        function startGround() {
+            showScreen('screen-ground');
+            nextGround();
+        }
+
+        function nextGround() {
+            const txt = document.getElementById('ground-text');
+            const randomTask = groundTasks[Math.floor(Math.random() * groundTasks.length)];
+            
+            // Ефект зникнення/появи
+            txt.style.opacity = 0;
+            setTimeout(() => {
+                txt.innerText = randomTask;
+                txt.style.opacity = 1;
+            }, 200);
+        }
+
+        // --- POP-IT ---
+        function startPop() {
+            showScreen('screen-pop');
+            const grid = document.getElementById('pop-grid');
+            grid.innerHTML = '';
+            for(let i=0; i<12; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'pop-bubble';
+                bubble.onclick = () => {
+                    bubble.classList.toggle('popped');
+                    navigator.vibrate?.(50); // Вібрація телефону
+                };
+                grid.appendChild(bubble);
+            }
+        }
+        function resetPops() {
+            startPop();
+        }
+
+        // --- ЗАГАЛЬНЕ ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function goHome() {
+            document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+            if(breathInterval) clearInterval(breathInterval);
+            document.getElementById('breath-text').innerText = "";
+            document.getElementById('breath-circle').classList.remove('animating');
+        }
+    </script>
+</body>
+</html>
